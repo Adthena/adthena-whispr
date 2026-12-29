@@ -13,14 +13,10 @@ WhisprKai lives in your menu bar. Use **Fn** or choose another key that suits yo
 
 ## Install
 
-You’ll need macOS 14 or later and Xcode with Swift 6. Dictation uses your own OpenAI API key and requires an internet connection. API charges apply.
+**[Download WhisprKai for Mac](https://github.com/felbus/whisprkai/releases/latest/download/WhisprKai-macOS.zip)** · macOS 14 or later · Apple silicon and Intel
 
-1. Download the project using **Code → Download ZIP** on GitHub and unzip it.
-2. Open Terminal in the unzipped folder and run these two commands.
+1. Unzip the download, drag **WhisprKai** into **Applications**, then open it.
+2. WhisprKai isn’t notarized by Apple. If macOS blocks it and you trust this download, go to **System Settings → Privacy & Security → [Open Anyway](https://support.apple.com/en-us/102445)**.
+3. In **Setup**, add your own OpenAI API key and allow Microphone and Accessibility access. Click a text field, hold **Fn**, and speak.
 
-   ```sh
-   ./build.sh
-   open ./WhisprKai.app
-   ```
-
-3. Follow **Setup** in WhisprKai. Then click any text field, hold **Fn**, and start talking.
+Dictation streams audio to OpenAI and requires an internet connection. OpenAI API charges apply.

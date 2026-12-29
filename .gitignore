@@ -24,7 +24,7 @@ credentials.json
 *.mobileprovision
 *.provisionprofile
 
-# Swift, Xcode and packaged builds (the app includes a local .env path)
+# Swift, Xcode and packaged builds
 .build/
 .swiftpm/
 DerivedData/
