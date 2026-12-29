@@ -91,10 +91,13 @@ struct WorkspaceView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Brand()
+            HStack(spacing: 7) {
+                if let icon = NSImage(named: "WhisprKai") {
+                    Image(nsImage: icon).resizable().interpolation(.high)
+                        .frame(width: 46, height: 46).accessibilityHidden(true)
+                }
                 Text("WhisprKai").font(.system(size: 19, weight: .bold, design: .rounded))
-            }.padding(.leading, 7).padding(.bottom, 24)
+            }.padding(.leading, 3).padding(.bottom, 19)
             ForEach(SectionPage.allCases, id: \.self) { page in
                 let selected = model.section == page
                 Button { model.section = page } label: {
@@ -133,10 +136,14 @@ struct WorkspaceView: View {
                         .lineSpacing(3).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
-                AudioMark().frame(width: 170, height: 78).accessibilityHidden(true)
-            }.foregroundStyle(.white).padding(.horizontal, 24).padding(.vertical, 19)
-                .background(LinearGradient(colors: [Color(red: 0.25, green: 0.18, blue: 0.61), iris],
-                                           startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 18))
+                if let logo = NSImage(named: "logo") {
+                    Image(nsImage: logo).resizable().interpolation(.high)
+                        .frame(width: 112, height: 112).accessibilityHidden(true)
+                }
+            }.foregroundStyle(.white).padding(.horizontal, 24).padding(.vertical, 6)
+                .background(LinearGradient(colors: [Color(red: 0.26, green: 0.14, blue: 0.47), .black],
+                                           startPoint: .leading, endPoint: UnitPoint(x: 0.72, y: 0.5)),
+                            in: RoundedRectangle(cornerRadius: 18))
             if !model.ready {
                 HStack {
                     Label("Finish setup to start dictating", systemImage: "key")
@@ -297,20 +304,6 @@ struct WorkspaceView: View {
                     Button("Reset", role: .destructive) { model.resetStatistics() }
                     Button("Cancel", role: .cancel) {}
                 }
-        }
-    }
-}
-
-struct AudioMark: View {
-    var body: some View {
-        Canvas { context, size in
-            for index in 0..<36 {
-                let x = Double(index) / 35
-                let amplitude = pow(sin(.pi * x), 1.4) * (0.49 + 0.36 * sin(x * 17) + 0.15 * cos(x * 31))
-                let height = 5 + abs(amplitude) * (size.height - 5)
-                let rect = CGRect(x: x * (size.width - 3), y: (size.height - height) / 2, width: 3.3, height: height)
-                context.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(.white.opacity(0.46 + 0.5 * sin(.pi * x))))
-            }
         }
     }
 }

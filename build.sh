@@ -23,7 +23,8 @@ else
     Scripts/compile -O -j 4 Sources/*.swift -o "$executable"
 fi
 Scripts/compile Scripts/Icon.swift -o .build/icon
-.build/icon "$bundle/Contents/Resources/WhisprKai.icns"
+.build/icon logo.png "$bundle/Contents/Resources"
+cp logo.png "$bundle/Contents/Resources/"
 Scripts/sign "$bundle"
 chmod 755 "$bundle/Contents/_CodeSignature"
 chmod 644 "$bundle/Contents/_CodeSignature/CodeResources"

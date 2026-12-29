@@ -3,19 +3,6 @@ import SwiftUI
 let iris = Color(red: 0.48, green: 0.38, blue: 0.98)
 private let mintInk = Color(red: 0.39, green: 0.96, blue: 0.78)
 
-struct Brand: View {
-    var body: some View {
-        HStack(spacing: 2.3) {
-            ForEach([6, 12, 20, 9, 15, 7], id: \.self) { height in
-                Capsule().fill(.white).frame(width: 2.5, height: CGFloat(height))
-            }
-        }
-        .frame(width: 36, height: 36)
-        .background(LinearGradient(colors: [iris, Color.indigo], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 11))
-    }
-}
-
 struct RecordingView: View {
     @ObservedObject var meter: Meter
 

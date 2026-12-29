@@ -8,6 +8,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private var window: NSWindow!
     private let quickMenu = NSMenu()
+    private let husky = NSImage(named: "HuskyTemplate")
     private var trayTarget: PasteTarget?
     private var overlay: NSPanel!
     private var permissionTimer: Timer?
@@ -51,6 +52,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         installEditMenu()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.toolTip = "WhisprKai"
+        item.button?.setAccessibilityLabel("WhisprKai")
         quickMenu.delegate = self
         quickMenu.autoenablesItems = false
         item.menu = quickMenu
@@ -124,14 +126,14 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         model.refresh()
         trayTarget = model.trusted ? PasteTarget() : nil
-        func add(_ title: String, _ icon: String, _ action: Selector, enabled: Bool = true) -> NSMenuItem {
+        func add(_ title: String, _ icon: String?, _ action: Selector, enabled: Bool = true) -> NSMenuItem {
             let entry = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
             entry.target = self
-            entry.image = NSImage(systemSymbolName: icon, accessibilityDescription: nil)
+            entry.image = icon.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
             entry.isEnabled = enabled
             return entry
         }
-        _ = add("Open WhisprKai", "waveform", #selector(openHome))
+        add("Open WhisprKai", nil, #selector(openHome)).image = husky
         _ = add(model.ready ? "Setup…" : "Finish Setup…", "key", #selector(openSetup))
         if model.busy { _ = add("Cancel Dictation", "xmark.circle", #selector(cancelDictation)) }
         menu.addItem(.separator())
@@ -190,8 +192,11 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateOverlay() {
         let mode = model.meter.mode
-        let icon = mode == .listening ? "record.circle.fill" : mode == .finishing ? "ellipsis.circle" : "waveform"
-        let image = NSImage(systemSymbolName: icon, accessibilityDescription: "WhisprKai")
+        let image = switch mode {
+        case .listening: NSImage(systemSymbolName: "record.circle.fill", accessibilityDescription: "Recording")
+        case .finishing: NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Transcribing")
+        default: husky
+        }
         image?.isTemplate = true
         item.button?.image = image
         item.button?.contentTintColor = mode == .listening ? .systemRed : nil

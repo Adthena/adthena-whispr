@@ -3,42 +3,62 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-let space = CGColorSpaceCreateDeviceRGB()
-func png(size: Int) -> Data {
-    let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: size * 4,
+let sourceURL = URL(fileURLWithPath: CommandLine.arguments[1])
+let resources = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
+guard let source = CGImageSourceCreateWithURL(sourceURL as CFURL, nil),
+      let logo = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+    fatalError("Cannot read \(sourceURL.path)")
+}
+
+// Regions in the original 1254 × 1254 artwork, measured from the top left.
+// The wordmark belongs on the full logo, where it's large enough to read.
+let scale = CGFloat(logo.width) / 1254
+precondition(logo.width == logo.height, "Expected a square WhisprKai logo")
+func region(_ rect: CGRect) -> CGImage {
+    logo.cropping(to: rect.applying(CGAffineTransform(scaleX: scale, y: scale)))!
+}
+let head = region(CGRect(x: 282, y: 69, width: 690, height: 690))
+let emblem = region(CGRect(x: 168, y: 67, width: 918, height: 918))
+let space = CGColorSpace(name: CGColorSpace.sRGB)!
+
+func png(_ image: CGImage) -> Data {
+    let data = NSMutableData()
+    let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, image, nil)
+    precondition(CGImageDestinationFinalize(destination))
+    return data as Data
+}
+
+func appIcon(size: Int) -> Data {
+    let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                         space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    ctx.scaleBy(x: CGFloat(size) / 1024, y: CGFloat(size) / 1024)
-    let path = CGPath(roundedRect: CGRect(x: 96, y: 96, width: 832, height: 832),
-                      cornerWidth: 196, cornerHeight: 196, transform: nil)
+    let pixelScale = CGFloat(size) / 1024
+    ctx.scaleBy(x: pixelScale, y: pixelScale)
+    let tile = CGRect(x: 96, y: 96, width: 832, height: 832)
+    let path = CGPath(roundedRect: tile, cornerWidth: 196, cornerHeight: 196, transform: nil)
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -16), blur: 36,
+    ctx.setShadow(offset: CGSize(width: 0, height: -16 * pixelScale), blur: 36 * pixelScale,
                   color: CGColor(gray: 0, alpha: 0.27))
     ctx.addPath(path)
     ctx.fillPath()
     ctx.restoreGState()
-    ctx.addPath(path)
-    ctx.clip()
-    let gradient = CGGradient(colorsSpace: space, colors: [
-        CGColor(red: 0.63, green: 0.50, blue: 1, alpha: 1),
-        CGColor(red: 0.36, green: 0.26, blue: 0.92, alpha: 1),
-        CGColor(red: 0.16, green: 0.08, blue: 0.51, alpha: 1)
-    ] as CFArray, locations: [0, 0.5, 1])!
-    ctx.drawLinearGradient(gradient, start: CGPoint(x: 140, y: 900), end: CGPoint(x: 870, y: 80),
-                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    ctx.setLineCap(.round)
-    ctx.setLineWidth(61)
-    for (i, height) in [74, 230, 426, 170, 298, 86].enumerated() {
-        ctx.setStrokeColor(i == 5 ? CGColor(red: 0.45, green: 1, blue: 0.83, alpha: 1) : CGColor(gray: 1, alpha: 1))
-        let x = 257 + i * 102
-        ctx.move(to: CGPoint(x: x, y: 512 - height / 2))
-        ctx.addLine(to: CGPoint(x: x, y: 512 + height / 2))
-        ctx.strokePath()
-    }
-    let data = NSMutableData()
-    let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil)!
-    CGImageDestinationAddImage(destination, ctx.makeImage()!, nil)
-    precondition(CGImageDestinationFinalize(destination))
-    return data as Data
+    ctx.interpolationQuality = .high
+    ctx.draw(size <= 32 ? head : emblem, in: tile.insetBy(dx: 66, dy: 66))
+    return png(ctx.makeImage()!)
+}
+
+// Use the white husky as an alpha mask so macOS can tint it for either menu bar appearance.
+func menuIcon(size: Int) -> Data {
+    let bounds = CGRect(x: 0, y: 0, width: size, height: size)
+    let gray = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                         space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+    gray.interpolationQuality = .high
+    gray.draw(head, in: bounds)
+    let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.clip(to: bounds, mask: gray.makeImage()!)
+    ctx.fill(bounds)
+    return png(ctx.makeImage()!)
 }
 
 func entry(_ key: String, _ payload: Data) -> Data {
@@ -50,6 +70,8 @@ func entry(_ key: String, _ payload: Data) -> Data {
 var icons = Data()
 for (key, size) in [("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256),
                     ("ic09", 512), ("ic10", 1024), ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512)] {
-    icons.append(entry(key, png(size: size)))
+    icons.append(entry(key, appIcon(size: size)))
 }
-try entry("icns", icons).write(to: URL(fileURLWithPath: CommandLine.arguments[1]))
+try entry("icns", icons).write(to: resources.appendingPathComponent("WhisprKai.icns"))
+try menuIcon(size: 18).write(to: resources.appendingPathComponent("HuskyTemplate.png"))
+try menuIcon(size: 36).write(to: resources.appendingPathComponent("HuskyTemplate@2x.png"))

@@ -1,6 +1,6 @@
-# WhisprKai
+<h1 align="center"><img src="logo.png" width="200" alt="WhisprKai"></h1>
 
-**Hold Fn. Speak. Release to paste.**
+<p align="center"><strong>Hold Fn. Speak. Release to paste.</strong></p>
 
 WhisprKai turns your voice into text wherever you’re typing on your Mac. Dictate an email, reply to a message, or talk through a coding prompt without leaving the app you’re using.
 
