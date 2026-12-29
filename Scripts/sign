@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app="$1"
+if [[ -n "${SIGN_IDENTITY:-}" && "$SIGN_IDENTITY" != "-" ]]; then
+    exec codesign --force --sign "$SIGN_IDENTITY" --timestamp=none "$app"
+fi
+umask 077
+identity="$PWD/.signing/WhisprKai"
+if [[ ! -d "$identity" ]]; then
+    mkdir -p .signing
+    chmod 700 .signing
+    tmp="$(mktemp -d "$PWD/.signing/new.XXXXXXXX")"
+    trap 'rm -rf "$tmp"' EXIT
+    cat > "$tmp/cert.conf" <<'CONFIG'
+[req]
+prompt = no
+distinguished_name = name
+[root]
+basicConstraints = critical,CA:true,pathlen:0
+keyUsage = critical,keyCertSign
+subjectKeyIdentifier = hash
+[name]
+CN = WhisprKai Local Code Signing
+[extensions]
+basicConstraints = critical,CA:false
+keyUsage = critical,digitalSignature
+extendedKeyUsage = critical,codeSigning
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+CONFIG
+    # A private, single-purpose chain. The issuer key is discarded after provisioning.
+    /usr/bin/openssl req -x509 -newkey rsa:3072 -nodes -days 3651 -sha256 \
+        -config "$tmp/cert.conf" -extensions root -subj "/CN=WhisprKai Local Issuer" \
+        -keyout "$tmp/issuer-key.pem" -out "$tmp/issuer.pem"
+    /usr/bin/openssl req -new -newkey rsa:3072 -nodes -sha256 -config "$tmp/cert.conf" \
+        -keyout "$tmp/key.pem" -out "$tmp/request.pem"
+    /usr/bin/openssl x509 -req -in "$tmp/request.pem" -CA "$tmp/issuer.pem" -CAkey "$tmp/issuer-key.pem" \
+        -set_serial 1 -days 3650 -sha256 -extfile "$tmp/cert.conf" -extensions extensions -out "$tmp/cert.pem"
+    mkdir "$tmp/identity"
+    /usr/bin/openssl x509 -in "$tmp/issuer.pem" -outform der -out "$tmp/identity/issuer.der"
+    /usr/bin/openssl rsa -in "$tmp/key.pem" -outform der -out "$tmp/identity/key.der"
+    /usr/bin/openssl x509 -in "$tmp/cert.pem" -outform der -out "$tmp/identity/certificate.der"
+    mv "$tmp/identity" "$identity"
+fi
+xcrun clang -fobjc-arc -framework Foundation -framework Security -mmacosx-version-min=14.0 \
+    Scripts/local-sign.m -o .build/local-sign
+.build/local-sign "$identity" "$app"
