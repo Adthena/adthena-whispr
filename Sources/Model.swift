@@ -48,6 +48,10 @@ final class AppModel: ObservableObject {
     @Published var phrases = defaults.string(forKey: "phrases") ?? "" {
         didSet { Self.defaults.set(phrases, forKey: "phrases") }
     }
+    @Published var listening = (try? JSONDecoder().decode(ListeningOptions.self, from: defaults.data(forKey: "listening") ?? Data())) ?? ListeningOptions() {
+        didSet { Self.defaults.set(try? JSONEncoder().encode(listening), forKey: "listening") }
+    }
+    let updater = Updater()
     @Published var activity = (try? JSONDecoder().decode(Activity.self, from: defaults.data(forKey: "activity") ?? Data())) ?? Activity() {
         didSet { Self.defaults.set(try? JSONEncoder().encode(activity), forKey: "activity") }
     }
@@ -165,6 +169,7 @@ final class AppModel: ObservableObject {
 
     func refresh() {
         refreshRate()
+        updater.checkIfDue()
         let micOK = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         let axOK = AXIsProcessTrusted()
         if hasMic != micOK { hasMic = micOK }
@@ -319,7 +324,7 @@ final class AppModel: ObservableObject {
         sound = false
         began = Date()
         lastBuffer = began
-        let session = Transcription(socket: OpenAISocket(key: key, session: Transcription.session))
+        let session = Transcription(socket: OpenAISocket(key: key, session: Transcription.session), options: listening)
         turnRate = rate
         turn = session
         busy = true
@@ -328,6 +333,9 @@ final class AppModel: ObservableObject {
         session.preview = { [weak self] text in
             guard let self, preview, !released else { return }
             meter.message = String(text.suffix(85))
+        }
+        session.optionsRefused = { [weak self] in
+            self?.issue = "OpenAI didn’t accept your Accuracy settings, so this dictation ran without them. Check Accuracy and My words."
         }
         session.result = { [weak self, weak session] result in
             guard let self, let session, turn === session else { return }

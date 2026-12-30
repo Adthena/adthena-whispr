@@ -10,10 +10,14 @@ private func expect(_ condition: Bool, _ message: String) {
 // and emits a final response only after observing the client's commit.
 private actor ScriptedSocket: SpeechSocket {
     let serviceError: Bool
+    let refusesHints: Bool
     var writes: [String] = []
     var step = 0
     var preview = ""
-    init(serviceError: Bool = false) { self.serviceError = serviceError }
+    init(serviceError: Bool = false, refusesHints: Bool = false) {
+        self.serviceError = serviceError
+        self.refusesHints = refusesHints
+    }
     func write(_ text: String) async throws { writes.append(text) }
     func read() async throws -> Wire.Event {
         step += 1
@@ -22,6 +26,10 @@ private actor ScriptedSocket: SpeechSocket {
         case 2:
             if serviceError {
                 return .init(type: "error", error: .init(code: "invalid_api_key"))
+            }
+            if refusesHints, writes.last?.contains("prompt") == true {
+                step -= 1
+                return .init(type: "error", error: .init(code: "invalid_value", type: "invalid_request_error"))
             }
             return .init(type: "session.updated")
         case 3: return .init(type: "conversation.item.input_audio_transcription.delta", delta: "Hi")
@@ -104,10 +112,116 @@ private func checkCredentials() async throws {
     } catch { expect(!error.localizedDescription.contains(first), "storage failure does not disclose the key") }
 }
 
+private func checkListening() async throws {
+    func transcription(_ options: ListeningOptions) throws -> NSDictionary {
+        let message = try JSONSerialization.jsonObject(with: Data(Wire.update(options).utf8)) as! NSDictionary
+        return message.value(forKeyPath: "session.audio.input.transcription") as! NSDictionary
+    }
+    expect(try transcription(.init()) == ["model": "gpt-live-transcribe", "delay": "minimal"], "default options send no hints")
+    var options = ListeningOptions()
+    options.speed = .xhigh
+    options.topics = [.email, .coding]
+    options.context = " I say \"hello\".\n"
+    options.words = "Adthena, Siobhan\n\n <b>Kai</b> \r\nAdthena,"
+    options.language = "en"
+    options.accent = .scottish
+    let sent = try transcription(options)
+    expect(sent["delay"] as? String == "xhigh" && sent["languages"] as? [String] == ["en"], "speed and language are sent")
+    expect((sent["keywords"] as? [String])?.prefix(3) == ["Adthena", "Siobhan", "bKai/b"], "words are split, deduplicated and stripped of rejected characters")
+    let prompt = sent["prompt"] as! String
+    expect(prompt.contains("a Scottish accent") && prompt.contains("colour") && prompt.contains("coding assistants, emails.") &&
+           prompt.contains("I say \"hello\".") && prompt.hasSuffix("prioritise.") && options.keywords.contains("organised"),
+           "topics, context and accent form the prompt")
+    options.language = "fr"
+    expect(!options.prompt.contains("Scottish") && !options.keywords.contains("organised"), "accent only applies to English")
+    options.language = "en"
+    options.topics = Set(ListeningOptions.Topic.allCases)
+    options.context = String(repeating: "👩‍👩‍👧‍👦", count: 5000)
+    options.words = (0..<2000).map { "word\($0)" }.joined(separator: "\n")
+    expect(options.prompt.unicodeScalars.count <= 1024 && options.keywords.count <= 1000 &&
+           options.prompt.hasSuffix("prioritise."), "hints stay within API limits")
+    expect(try JSONDecoder().decode(ListeningOptions.self, from: JSONEncoder().encode(options)) == options, "accuracy settings survive restart")
+    let partial = try JSONDecoder().decode(ListeningOptions.self, from: Data(#"{"words":"Kai","accent":"Martian"}"#.utf8))
+    expect(partial.words == "Kai" && partial.accent == .unspecified, "unknown saved values do not discard the rest")
+
+    let socket = ScriptedSocket(refusesHints: true)
+    let pair = AsyncStream<Data>.makeStream()
+    pair.continuation.yield(Data([1, 2]))
+    pair.continuation.finish()
+    let text = try await LiveStream.run(socket: socket, chunks: pair.stream, options: options,
+                                        refused: { await socket.update("refused") }) { _ in }
+    let writes = await socket.writes
+    let expected = [try Wire.update(options), try Wire.update()]
+    expect(text == "Hi there!" && writes.count == 4 && Array(writes.prefix(2)) == expected,
+           "refused hints fall back to a plain session without losing audio")
+    expect(await socket.preview == "refused", "refused hints are reported")
+}
+
+private func checkUpdates() async throws {
+    expect(PublishedRelease.isNewer("v1.10.0", than: "1.9.9") && PublishedRelease.isNewer("v2", than: "1.3.1") &&
+           !PublishedRelease.isNewer("v1.3.1", than: "1.3.1") && !PublishedRelease.isNewer("v1.3", than: "1.3.1") &&
+           !PublishedRelease.isNewer("latest", than: "1.3.1"), "release version comparison")
+    let root = FileManager.default.temporaryDirectory.appending(path: "updates-" + UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    func shell(_ script: String) throws {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/bash")
+        process.arguments = ["-ec", "export GIT_CONFIG_GLOBAL=/dev/null GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t\n" + script]
+        process.currentDirectoryURL = root
+        try process.run()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else { throw VoiceError("Fixture failed: " + script) }
+    }
+    func contents(_ path: String) -> String? {
+        (try? String(contentsOf: root.appending(path: path), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    try shell("""
+    git init -q -b main server; cd server; mkdir Sources; touch Sources/App.swift
+    printf '.build/\nbuilt\n' > .gitignore; echo 'cp version built' > build.sh; echo 1 > version
+    git add .; git commit -qm one; cd ..; git clone -q server copy
+    git -C copy remote set-url origin '\(root.appending(path: "server").path)'
+    """)
+    let copy = root.appending(path: "copy")
+    let checkout = SourceCheckout(folder: copy, trusted: [root.appending(path: "server").path])
+    expect(try await checkout.check() == nil, "no update when the folder matches GitHub")
+    expect(SourceCheckout(app: copy.appending(path: "WhisprKai.app")) != nil &&
+           SourceCheckout(app: root.appending(path: "WhisprKai.app")) == nil, "only a source folder can rebuild itself")
+    do {
+        _ = try await SourceCheckout(folder: copy).check()
+        fatalError("Unexpected remote accepted")
+    } catch { expect(error is VoiceError, "refuse to build code from another repository") }
+    try shell("cd server; echo 2 > version; git commit -qam two")
+    let update = try await checkout.check()!
+    expect(update.changes == ["two"], "update lists new commits")
+    try shell("cd copy; echo mine > version")
+    do {
+        try await checkout.install(update)
+        fatalError("Local work overwritten")
+    } catch { expect(contents("copy/version") == "mine" && contents("copy/built") == nil, "uncommitted work blocks an update") }
+    try shell("cd copy; git checkout -q version")
+    try await checkout.install(update)
+    expect(contents("copy/built") == "2", "update pulls and builds the new code")
+    try shell("cd server; echo 3 > version; echo 'exit 1' > build.sh; git commit -qam three; mkdir -p ../copy/.build")
+    let broken = try await checkout.check()!
+    do {
+        try await checkout.install(broken)
+        fatalError("Broken build reported success")
+    } catch { expect(contents("copy/version") == "2" && contents("copy/built") == "2", "failed build restores the previous code") }
+    expect(try await checkout.check() == broken, "a failed update is offered again")
+    try shell("cd copy; echo x > local; git add .; git commit -qm local")
+    do {
+        try await checkout.install(broken)
+        fatalError("Diverged history merged")
+    } catch { expect(contents("copy/local") == "x", "local commits are never discarded") }
+}
+
 @main
 struct Checks {
     @MainActor static func main() async throws {
         try await checkCredentials()
+        try await checkListening()
+        try await checkUpdates()
         expect(Configuration.parse("X=foo\nexport OPENAI_API_KEY = 'a=b' # hi\r\n") == "a=b", "quoted .env values")
         expect(Configuration.parse("OPENAI_API_KEY=  ") == nil, "empty .env entry")
         expect(Configuration.parse("OPENAI_API_KEY=test # notice") == "test", "unquoted .env values")
@@ -221,7 +335,7 @@ struct Checks {
             expect(abs(seconds - 1) < 0.01 && abs(rms - 0.35355) < 0.02,
                    "\(Int(rate)) Hz, \(channels) ch → 24 kHz mono PCM16 and meter")
         }
-        let config = try JSONSerialization.jsonObject(with: Data(Wire.update.utf8)) as! NSDictionary
+        let config = try JSONSerialization.jsonObject(with: Data(try Wire.update().utf8)) as! NSDictionary
         expect(config.value(forKeyPath: "session.audio.input.transcription.model") as? String == "gpt-live-transcribe" &&
                config.value(forKeyPath: "session.audio.input.transcription.delay") as? String == "minimal" &&
                config.value(forKeyPath: "session.audio.input.turn_detection") is NSNull, "live model and manual endpointing")
@@ -234,7 +348,7 @@ struct Checks {
         let final = try await LiveStream.run(socket: socket, chunks: pair.stream, audio: deliveredAudio) { await socket.update($0) }
         expect(deliveredAudio.seconds == 6.0 / 48000, "live stream measures each transmitted byte once")
         let sent = await socket.writes
-        expect(sent == [Wire.update] + packets.map(Wire.append) + [Wire.commit], "queued audio sent in order with one commit")
+        expect(sent == [try Wire.update()] + packets.map(Wire.append) + [Wire.commit], "queued audio sent in order with one commit")
         let packet = try JSONSerialization.jsonObject(with: Data(sent[1].utf8)) as! [String: String]
         expect(Data(base64Encoded: packet["audio"]!) == packets[0], "audio payload round trip")
         expect(await socket.preview == "Hi there" && final == "Hi there!", "partial updates and authoritative final")
@@ -246,7 +360,7 @@ struct Checks {
         } catch let error as VoiceError {
             expect(error.message.contains("key"), "actionable authentication error")
         }
-        expect(await refusal.writes == [Wire.update], "no audio, retry or alternate model on refusal")
+        expect(await refusal.writes == [try Wire.update()], "no audio, retry or alternate model on refusal")
         expect(refusedAudio.seconds == 0, "no estimated cost for refused sessions")
         let cancelled = ScriptedSocket()
         let session = Transcription(socket: cancelled)

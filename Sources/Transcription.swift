@@ -2,11 +2,16 @@ import Foundation
 
 enum Wire {
     static let url = URL(string: "wss://api.openai.com/v1/realtime?intent=transcription")!
-    static let update = """
-    {"type":"session.update","session":{"type":"transcription","audio":{"input":{
-    "format":{"type":"audio/pcm","rate":24000},
-    "transcription":{"model":"gpt-live-transcribe","delay":"minimal"},"turn_detection":null}}}}
-    """
+    static func update(_ options: ListeningOptions = .init()) throws -> String {
+        let input: [String: Any] = [
+            "format": ["type": "audio/pcm", "rate": 24000],
+            "transcription": options.transcription,
+            "turn_detection": NSNull()
+        ]
+        let message: [String: Any] = ["type": "session.update",
+                                      "session": ["type": "transcription", "audio": ["input": input]]]
+        return String(decoding: try JSONSerialization.data(withJSONObject: message, options: .sortedKeys), as: UTF8.self)
+    }
     static let commit = #"{"type":"input_audio_buffer.commit"}"#
     static func append(_ bytes: Data) -> String {
         #"{"type":"input_audio_buffer.append","audio":""# + bytes.base64EncodedString() + #""}"#
@@ -98,7 +103,10 @@ final class SentAudio: @unchecked Sendable {
 }
 
 enum LiveStream {
-    static func configure(_ socket: any SpeechSocket) async throws {
+    // Returns false if OpenAI refused the user's options and the session uses the defaults.
+    @discardableResult
+    static func configure(_ socket: any SpeechSocket, options: ListeningOptions = .init()) async throws -> Bool {
+        var accepted = true
         let timer = Task {
             try? await Task.sleep(for: .seconds(12))
             if !Task.isCancelled { socket.close() }
@@ -107,9 +115,15 @@ enum LiveStream {
         while !Task.isCancelled {
             let event = try await socket.read()
             switch event.type {
-            case "session.created": try await socket.write(Wire.update)
-            case "session.updated": return
+            case "session.created": try await socket.write(Wire.update(options))
+            case "session.updated": return accepted
             case "error":
+                // A bad hint must not cost the user their dictation. Retry once without any.
+                if accepted, options != .init(), event.error?.explanation == nil {
+                    accepted = false
+                    try await socket.write(Wire.update())
+                    continue
+                }
                 throw event.error?.explanation ?? VoiceError("Live session refused. Check your API project’s model access.")
             default: continue
             }
@@ -124,10 +138,11 @@ enum LiveStream {
     }
 
     static func run(socket: any SpeechSocket, chunks: AsyncStream<Data>, audio: SentAudio = SentAudio(),
+                    options: ListeningOptions = .init(), refused: @escaping @Sendable () async -> Void = {},
                     preview: @escaping @Sendable (String) async -> Void) async throws -> String {
         defer { socket.close() }
         // Only drain queued mic buffers after the server accepts the audio format.
-        try await configure(socket)
+        if try await !configure(socket, options: options) { await refused() }
         let sender = Task {
             do {
                 for await data in chunks {
@@ -167,24 +182,34 @@ final class Transcription {
     nonisolated static let session = URLSession(configuration: .ephemeral)
     let audio = SentAudio()
     private let socket: any SpeechSocket
+    private let options: ListeningOptions
     private let chunks = AsyncStream<Data>.makeStream()
     private var liveTask: Task<Void, Never>?
     private var timeout: Task<Void, Never>?
     private var committed = false
     private var ended = false
     var preview: (String) -> Void = { _ in }
+    var optionsRefused: () -> Void = {}
     var result: (Result<String, Error>) -> Void = { _ in }
 
-    init(socket: any SpeechSocket) { self.socket = socket }
+    init(socket: any SpeechSocket, options: ListeningOptions = .init()) {
+        self.socket = socket
+        self.options = options
+    }
 
     func start() {
         let update: @MainActor @Sendable (String) -> Void = { [weak self] text in
             guard let self, !ended, !committed else { return }
             preview(text)
         }
-        liveTask = Task { [weak self, socket, chunks, audio] in
+        let refused: @MainActor @Sendable () -> Void = { [weak self] in
+            guard let self, !ended else { return }
+            optionsRefused()
+        }
+        liveTask = Task { [weak self, socket, options, chunks, audio] in
             do {
-                let text = try await LiveStream.run(socket: socket, chunks: chunks.stream, audio: audio, preview: update)
+                let text = try await LiveStream.run(socket: socket, chunks: chunks.stream, audio: audio,
+                                                    options: options, refused: refused, preview: update)
                 guard let self, !ended else { return }
                 guard committed else { throw URLError(.badServerResponse) }
                 complete(.success(text))

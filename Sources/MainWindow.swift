@@ -4,6 +4,7 @@ enum SectionPage: String, CaseIterable {
     case home = "Overview"
     case history = "Transcripts"
     case costs = "Costs"
+    case accuracy = "Accuracy"
     case dictionary = "Dictionary"
     case setup = "Setup"
     case settings = "Settings"
@@ -13,6 +14,7 @@ enum SectionPage: String, CaseIterable {
         case .home: "square.grid.2x2"
         case .history: "text.alignleft"
         case .costs: "chart.bar"
+        case .accuracy: "slider.horizontal.3"
         case .dictionary: "book"
         case .setup: "key"
         case .settings: "gearshape"
@@ -25,6 +27,27 @@ extension View {
         self.padding(padding).frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 15))
             .overlay(RoundedRectangle(cornerRadius: 15).stroke(.primary.opacity(0.07)))
+    }
+}
+
+// Label on the left, menu on the right, in line with the switches.
+struct MenuRow<Value: Hashable, Options: View>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: Options
+
+    init(_ title: String, selection: Binding<Value>, @ViewBuilder options: () -> Options) {
+        self.title = title
+        _selection = selection
+        self.options = options()
+    }
+
+    var body: some View {
+        HStack {
+            Text(title).accessibilityHidden(true)
+            Spacer()
+            Picker(title, selection: $selection) { options }.labelsHidden().fixedSize()
+        }
     }
 }
 
@@ -62,6 +85,7 @@ struct WorkspaceView: View {
                         TimelineView(.periodic(from: .now, by: 60)) { context in
                             CostView(model: model, now: context.date).surface()
                         }
+                    case .accuracy: AccuracyView(model: model)
                     case .dictionary: dictionary
                     case .setup:
                         SetupView(model: model)
@@ -119,6 +143,7 @@ struct WorkspaceView: View {
                     .lineSpacing(4).foregroundStyle(.secondary).font(.callout)
             }.padding(.horizontal, 10).padding(.bottom, 12)
             Divider()
+            UpdateBadge(updater: model.updater) { model.section = .settings }
             Button(action: model.restart) {
                 Label("Quit & Reopen", systemImage: "arrow.clockwise")
                     .frame(maxWidth: .infinity, alignment: .leading).padding(10).contentShape(Rectangle())
@@ -214,22 +239,25 @@ struct WorkspaceView: View {
 
     private var dictionary: some View {
         Group {
-            Text("Give names, acronyms and phrases a consistent spelling. Each line replaces what you say with the text after the equals sign.")
+            Text("Use My words to help OpenAI hear a word correctly. Use Replacements to swap text after it has been heard. Both save automatically.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Replacements").font(.headline)
-                    Spacer()
-                    Text("Saved automatically").font(.caption).foregroundStyle(.secondary)
-                }
-                TextEditor(text: $model.phrases).font(.system(.body, design: .monospaced))
-                    .scrollContentBackground(.hidden).padding(9).frame(minHeight: 205)
-                    .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
-                Text("Example    whisper kai = WhisprKai").font(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("My words").font(.headline)
+                Text("Names, companies and jargon you say. Start here if a word keeps coming out wrong. One per line, spelled how you want it.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                WordEditor(text: $model.listening.words, label: "My words", height: 110)
+                Text("Example    Siobhan").font(.callout).foregroundStyle(.secondary)
             }.surface()
             VStack(alignment: .leading, spacing: 10) {
-                Text("Try a phrase").font(.headline)
-                TextField("Type a sentence to preview your replacements", text: $example).textFieldStyle(.roundedBorder)
+                Text("Replacements").font(.headline)
+                Text("Always change one phrase into another. Good for shortcuts, or a mistake that My words doesn’t fix.")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                WordEditor(text: $model.phrases, label: "Replacements", height: 110)
+                Text(verbatim: "Example    my work email = name@example.com").font(.callout).foregroundStyle(.secondary)
+            }.surface()
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Try your replacements").font(.headline)
+                TextField("Type a sentence to see what changes", text: $example).textFieldStyle(.roundedBorder)
                 if !example.isEmpty { Text(Phrases.apply(model.phrases, to: example)).textSelection(.enabled) }
             }.surface()
         }
@@ -279,10 +307,15 @@ struct WorkspaceView: View {
                 Spacer()
                 Button("Open Setup") { model.section = .setup }
             }.surface(14)
+            HStack {
+                Label("Accuracy and language", systemImage: "slider.horizontal.3")
+                Spacer()
+                Button("Open Accuracy") { model.section = .accuracy }
+            }.surface(14)
             VStack(alignment: .leading, spacing: 14) {
-                Picker("Hold to talk", selection: $model.shortcut) {
+                MenuRow("Hold to talk", selection: $model.shortcut) {
                     ForEach(Shortcut.allCases, id: \.self) { key in Text(key.rawValue).tag(key) }
-                }.frame(maxWidth: 310).disabled(model.busy)
+                }.disabled(model.busy)
                 if model.shortcut == .fn {
                     HStack {
                         Text("If Fn opens emoji, set “Press 🌐 key to” to “Do Nothing”.").foregroundStyle(.secondary)
@@ -299,6 +332,7 @@ struct WorkspaceView: View {
                 Text("Turning this off removes the saved copy. Audio is never saved by WhisprKai.")
                     .font(.callout).foregroundStyle(.secondary)
             }.toggleStyle(PreferenceSwitch()).surface()
+            UpdateView(model: model, updater: model.updater)
             Button("Reset statistics…") { reset = true }.buttonStyle(.link)
                 .alert("Reset word counts and cost history?", isPresented: $reset) {
                     Button("Reset", role: .destructive) { model.resetStatistics() }

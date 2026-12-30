@@ -18,6 +18,7 @@ WhisprKai lives in your menu bar. Use **Fn** or choose another key that suits yo
 
 - **See your words as you speak** with a live preview.
 - **Get names right** with a personal dictionary for tricky spellings and phrases.
+- **Tune the accuracy** by adding your own words, what you usually dictate, your language and accent, and choosing between speed and accuracy.
 - **Paste your last dictation again** with Control + Option + V, even after restarting.
 - **See your usage** over 7 or 30 days. WhisprKai keeps word counts, speaking speed, and estimated costs on your Mac.
 
@@ -28,6 +29,8 @@ WhisprKai lives in your menu bar. Use **Fn** or choose another key that suits yo
 3. In **Setup**, add your own OpenAI API key and allow Microphone and Accessibility access. Click a text field, hold **Fn**, and speak.
 
 WhisprKai streams audio directly to OpenAI for transcription. You’ll need an internet connection, and OpenAI API charges apply.
+
+WhisprKai checks GitHub once a day for updates. You can turn this off in **Settings**. If you built WhisprKai from source and run it from that folder, **Update and reopen** pulls the latest code, builds it and restarts the app. Downloaded copies link to the latest ZIP instead.
 
 ## License
 

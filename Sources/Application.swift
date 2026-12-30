@@ -5,6 +5,8 @@ import SwiftUI
 @MainActor
 final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let model = AppModel()
+    // Read once: an update replaces the bundle while this copy is running.
+    private let appURL = Bundle.main.bundleURL
     private var item: NSStatusItem!
     private var window: NSWindow!
     private let quickMenu = NSMenu()
@@ -77,6 +79,12 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         model.meter.changed = { [weak self] in self?.updateOverlay() }
         model.openPanel = { [weak self] in self?.showWindow(.setup) }
         model.restart = { [weak self] in self?.relaunch() }
+        model.updater.restart = { [weak self] in
+            while let self, model.busy || model.keyOperation { try? await Task.sleep(for: .milliseconds(300)) }
+            self?.relaunch()
+            // A successful relaunch quits this copy long before the wait ends.
+            try? await Task.sleep(for: .seconds(15))
+        }
         updateOverlay()
         model.refresh()
         permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -144,6 +152,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = add("Copy Last Transcript", "doc.on.doc", #selector(copyLast), enabled: !model.recent.isEmpty)
         menu.addItem(.separator())
         _ = add("Settings…", "gearshape", #selector(openSettings))
+        _ = add(model.updater.available ? "Update Available…" : "Check for Updates…", "arrow.down.circle", #selector(openUpdates))
         _ = add("Quit & Reopen", "arrow.clockwise", #selector(relaunch), enabled: !model.busy && !model.restarting && !model.keyOperation)
         _ = add("Quit WhisprKai", "power", #selector(quit))
     }
@@ -151,6 +160,10 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openHome() { showWindow(.home) }
     @objc private func openSetup() { showWindow(.setup) }
     @objc private func openSettings() { showWindow(.settings) }
+    @objc private func openUpdates() {
+        showWindow(.settings)
+        if !model.updater.available { model.updater.check() }
+    }
     @objc private func cancelDictation() { model.cancel() }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func copyLast() {
@@ -176,7 +189,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = true
         config.arguments = ["--reopened"]
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { [weak self] app, error in
+        NSWorkspace.shared.openApplication(at: appURL, configuration: config) { [weak self] app, error in
             let success = error == nil && app != nil && app?.processIdentifier != ProcessInfo.processInfo.processIdentifier
             DispatchQueue.main.async {
                 guard let self else { return }
