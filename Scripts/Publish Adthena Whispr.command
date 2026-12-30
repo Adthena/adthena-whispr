@@ -10,7 +10,10 @@ version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
 tag="v$version"
 commit="$(git rev-parse HEAD)"
 
-if [[ "$(git remote get-url --push origin)" != "$remote" || "$(git branch --show-current)" != main ]]; then
+push_url="$(git remote get-url --push origin)"
+# Accept a clone made over HTTPS or SSH.
+if [[ ( "$push_url" != "$remote" && "$push_url" != "git@github.com:$repo.git" ) ||
+      "$(git branch --show-current)" != main ]]; then
     echo "Publish from the main branch of $repo." >&2
     exit 1
 fi
