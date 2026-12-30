@@ -5,11 +5,11 @@ struct AvailableUpdate: Equatable, Sendable {
     let changes: [String]
 }
 
-// A copy of WhisprKai built inside its own Git folder. Updates pull and rebuild there.
+// A copy of Adthena Whispr built inside its own Git folder. Updates pull and rebuild there.
 struct SourceCheckout: Sendable {
     static let remotes: Set<String> = [
-        "https://github.com/felbus/whisprkai.git", "https://github.com/felbus/whisprkai",
-        "git@github.com:felbus/whisprkai.git"
+        "https://github.com/Adthena/adthena-whispr.git", "https://github.com/Adthena/adthena-whispr",
+        "git@github.com:Adthena/adthena-whispr.git"
     ]
     let folder: URL
     var trusted = remotes
@@ -56,7 +56,7 @@ struct SourceCheckout: Sendable {
 
     func check() async throws -> AvailableUpdate? {
         let remote = try await git("remote", "get-url", "origin", failure: "This folder isn’t connected to GitHub.")
-        guard trusted.contains(remote) else { throw VoiceError("This folder’s Git remote isn’t the WhisprKai repository.") }
+        guard trusted.contains(remote) else { throw VoiceError("This folder’s Git remote isn’t the Adthena Whispr repository.") }
         _ = try await git("fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main",
                           failure: "Couldn’t reach GitHub. Check your connection and try again.")
         let revision = try await git("rev-parse", "refs/remotes/origin/main", failure: "Couldn’t read the latest version.")
@@ -68,10 +68,10 @@ struct SourceCheckout: Sendable {
     // Installs exactly the revision shown to the user. Never discards local work.
     func install(_ update: AvailableUpdate) async throws {
         guard try await git("branch", "--show-current", failure: "Couldn’t read the current branch.") == "main" else {
-            throw VoiceError("Switch the WhisprKai folder to the main branch, then try again.")
+            throw VoiceError("Switch the Adthena Whispr folder to the main branch, then try again.")
         }
         guard try await git("status", "--porcelain", failure: "Couldn’t check for local changes.").isEmpty else {
-            throw VoiceError("The WhisprKai folder has changes that aren’t committed. Commit or set them aside, then try again.")
+            throw VoiceError("The Adthena Whispr folder has changes that aren’t committed. Commit or set them aside, then try again.")
         }
         let previous = try await git("rev-parse", "HEAD", failure: "Couldn’t read the current version.")
         _ = try await git("merge", "--ff-only", "--quiet", update.revision,
@@ -82,14 +82,14 @@ struct SourceCheckout: Sendable {
             try? build.output.write(to: log, atomically: true, encoding: .utf8)
             _ = try await git("reset", "--keep", previous,
                               failure: "The build failed and the previous code couldn’t be restored. See .build/update.log.")
-            throw VoiceError("The new version didn’t build, so your current version is unchanged. See .build/update.log in the WhisprKai folder.")
+            throw VoiceError("The new version didn’t build, so your current version is unchanged. See .build/update.log in the Adthena Whispr folder.")
         }
     }
 }
 
 // Downloaded copies have no source folder, so they are pointed to the published release.
 enum PublishedRelease {
-    static let page = URL(string: "https://github.com/felbus/whisprkai/releases/latest")!
+    static let page = URL(string: "https://github.com/Adthena/adthena-whispr/releases/latest")!
 
     static func isNewer(_ tag: String, than current: String) -> Bool {
         func parts(_ text: String) -> [Int]? {
@@ -106,7 +106,7 @@ enum PublishedRelease {
 
     static func check(current: String) async throws -> AvailableUpdate? {
         struct Release: Decodable { let tag_name: String }
-        let url = URL(string: "https://api.github.com/repos/felbus/whisprkai/releases/latest")!
+        let url = URL(string: "https://api.github.com/repos/Adthena/adthena-whispr/releases/latest")!
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
@@ -114,7 +114,7 @@ enum PublishedRelease {
             throw VoiceError("Couldn’t reach GitHub. Check your connection and try again.")
         }
         guard isNewer(release.tag_name, than: current) else { return nil }
-        return AvailableUpdate(revision: release.tag_name, changes: ["WhisprKai " + release.tag_name.drop { $0 == "v" }])
+        return AvailableUpdate(revision: release.tag_name, changes: ["Adthena Whispr " + release.tag_name.drop { $0 == "v" }])
     }
 }
 

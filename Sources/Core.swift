@@ -176,7 +176,7 @@ struct Transcript: Identifiable, Codable, Equatable {
 // Keep one local, replaceable record. The remaining history is session-only.
 struct TranscriptStore {
     let directory: URL
-    init(directory: URL = URL.applicationSupportDirectory.appending(path: "WhisprKai", directoryHint: .isDirectory)) {
+    init(directory: URL = URL.applicationSupportDirectory.appending(path: "Adthena Whispr", directoryHint: .isDirectory)) {
         self.directory = directory
     }
 
@@ -205,6 +205,6 @@ enum AppPermission: String, Identifiable {
     case accessibility = "Accessibility"
     case microphone = "Microphone"
     var id: String { rawValue }
-    var resetArguments: [String] { ["reset", rawValue, "local.felbus.WhisprKai"] }
+    var resetArguments: [String] { ["reset", rawValue, "com.adthena.whispr"] }
 }
 

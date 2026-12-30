@@ -6,7 +6,7 @@ if [[ -n "${SIGN_IDENTITY:-}" && "$SIGN_IDENTITY" != "-" ]]; then
     exec codesign --force --sign "$SIGN_IDENTITY" --timestamp=none "$app"
 fi
 umask 077
-identity="$PWD/.signing/WhisprKai"
+identity="$PWD/.signing/AdthenaWhispr"
 if [[ ! -d "$identity" ]]; then
     mkdir -p .signing
     chmod 700 .signing
@@ -21,7 +21,7 @@ basicConstraints = critical,CA:true,pathlen:0
 keyUsage = critical,keyCertSign
 subjectKeyIdentifier = hash
 [name]
-CN = WhisprKai Local Code Signing
+CN = Adthena Whispr Local Code Signing
 [extensions]
 basicConstraints = critical,CA:false
 keyUsage = critical,digitalSignature
@@ -31,7 +31,7 @@ authorityKeyIdentifier = keyid
 CONFIG
     # A private, single-purpose chain. The issuer key is discarded after provisioning.
     /usr/bin/openssl req -x509 -newkey rsa:3072 -nodes -days 3651 -sha256 \
-        -config "$tmp/cert.conf" -extensions root -subj "/CN=WhisprKai Local Issuer" \
+        -config "$tmp/cert.conf" -extensions root -subj "/CN=Adthena Whispr Local Issuer" \
         -keyout "$tmp/issuer-key.pem" -out "$tmp/issuer.pem"
     /usr/bin/openssl req -new -newkey rsa:3072 -nodes -sha256 -config "$tmp/cert.conf" \
         -keyout "$tmp/key.pem" -out "$tmp/request.pem"

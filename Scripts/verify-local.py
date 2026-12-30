@@ -15,8 +15,8 @@ def require(condition, message):
 
 bundle = Path(sys.argv[1])
 contents = bundle / 'Contents'
-binary = (contents / 'MacOS/WhisprKai').read_bytes()
-certificate = Path('.signing/WhisprKai/certificate.der')
+binary = (contents / 'MacOS/AdthenaWhispr').read_bytes()
+certificate = Path('.signing/AdthenaWhispr/certificate.der')
 require(binary[:4] == bytes.fromhex('cffaedfe'), 'expected a thin 64-bit Mach-O')
 offset = 32
 for _ in range(struct.unpack_from('<I', binary, 16)[0]):

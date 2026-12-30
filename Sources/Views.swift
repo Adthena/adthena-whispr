@@ -1,6 +1,7 @@
 import SwiftUI
 
-let iris = Color(red: 0.48, green: 0.38, blue: 0.98)
+// Adthena light blue, #2390B7, from the top of the Adthena triangle.
+let adthenaBlue = Color(red: 0x23 / 255, green: 0x90 / 255, blue: 0xB7 / 255)
 private let mintInk = Color(red: 0.39, green: 0.96, blue: 0.78)
 
 struct RecordingView: View {

@@ -196,7 +196,7 @@ final class AppModel: ObservableObject {
 
     // Invoked only from the explicit repair confirmation. macOS still requires user consent.
     func repair(_ permission: AppPermission) {
-        guard !repairing, !busy, Bundle.main.bundleIdentifier == "local.felbus.WhisprKai" else { return }
+        guard !repairing, !busy, Bundle.main.bundleIdentifier == "com.adthena.whispr" else { return }
         repairing = true
         issue = nil
         let reset = Process()
@@ -212,7 +212,7 @@ final class AppModel: ObservableObject {
                     if permission == .accessibility { self.allowAccess() }
                     else { self.allowMic() }
                 } else {
-                    self.issue = "macOS couldn’t reset access. In Privacy & Security, remove the old WhisprKai entry and add this app again."
+                    self.issue = "macOS couldn’t reset access. In Privacy & Security, remove the old Adthena Whispr entry and add this app again."
                     self.settings("Privacy_" + permission.rawValue)
                 }
             }
@@ -413,7 +413,7 @@ final class AppModel: ObservableObject {
             meter.show(.hidden)
         } else {
             issue = "Focus changed. Press ⌃⌥V in the destination field to paste the last transcript."
-            meter.show(.problem, "Focus changed. Copy from WhisprKai.")
+            meter.show(.problem, "Focus changed. Copy from Adthena Whispr.")
         }
     }
 

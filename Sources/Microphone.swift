@@ -55,7 +55,7 @@ final class PCMEncoder {
 
 // Engine lifecycle calls are serialized off the UI thread. Only owned bytes leave the tap.
 final class Microphone: @unchecked Sendable {
-    private let queue = DispatchQueue(label: "WhisprKai.input", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "AdthenaWhispr.input", qos: .userInitiated)
     private var engine: AVAudioEngine?
 
     func start(_ deliver: @escaping @MainActor @Sendable (Result<Chunk, Error>) -> Void) {

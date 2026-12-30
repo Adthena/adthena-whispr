@@ -95,12 +95,12 @@ struct SpendChart: View {
                     let height = peak > 0 ? 55 * day.total.usd / peak : 0
                     VStack(spacing: 5) {
                         RoundedRectangle(cornerRadius: short ? 5 : 2)
-                            .fill(day.total.usd == 0 ? Color.secondary.opacity(0.22) : iris.opacity(selected ? 1 : 0.48))
+                            .fill(day.total.usd == 0 ? Color.secondary.opacity(0.22) : adthenaBlue.opacity(selected ? 1 : 0.48))
                             .frame(height: max(day.total.usd == 0 ? 2 : 4, height))
                             .padding(.horizontal, short ? 7 : 1.4)
                         if short {
                             Text(day.id, format: .dateTime.weekday(.abbreviated))
-                                .font(.caption2).foregroundStyle(selected ? iris : .secondary)
+                                .font(.caption2).foregroundStyle(selected ? adthenaBlue : .secondary)
                         }
                     }.frame(maxWidth: .infinity, minHeight: short ? 74 : 55, alignment: .bottom)
                         .contentShape(Rectangle())
@@ -119,7 +119,7 @@ struct SpendChart: View {
                     Text(last.id, format: .dateTime.month(.abbreviated).day())
                 }.font(.caption).foregroundStyle(.secondary)
             }
-        }.padding(12).background(iris.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+        }.padding(12).background(adthenaBlue.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -147,6 +147,6 @@ private struct CostCalculator: View {
                 TextField("Speed", text: $speed).frame(maxWidth: 64).accessibilityLabel("Words per minute")
                 Text("WPM")
             }.textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).font(.callout)
-        }.padding(11).background(iris.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        }.padding(11).background(adthenaBlue.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
     }
 }

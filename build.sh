@@ -8,22 +8,23 @@ fi
 mkdir -p .build
 stage="$(mktemp -d "$PWD/.build/app.XXXXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-bundle="$stage/WhisprKai.app"
+app="Adthena Whispr.app"
+bundle="$stage/$app"
 mkdir -p "$bundle/Contents/"{MacOS,Resources}
 plutil -lint Info.plist
 cp Info.plist "$bundle/Contents/"
-executable="$bundle/Contents/MacOS/WhisprKai"
+executable="$bundle/Contents/MacOS/AdthenaWhispr"
 if [[ "${1:-}" == --package ]]; then
     for arch in arm64 x86_64; do
         echo "Building $arch"
-        SWIFT_ARCH="$arch" Scripts/compile -O -j 4 -module-name WhisprKai Sources/*.swift -o "$stage/$arch"
+        SWIFT_ARCH="$arch" Scripts/compile -O -j 4 -module-name AdthenaWhispr Sources/*.swift -o "$stage/$arch"
     done
     xcrun lipo -create "$stage/arm64" "$stage/x86_64" -output "$executable"
 else
     Scripts/compile -O -j 4 Sources/*.swift -o "$executable"
 fi
 Scripts/compile Scripts/Icon.swift -o .build/icon
-.build/icon logo.png "$bundle/Contents/Resources"
+.build/icon logo.png mark.png "$bundle/Contents/Resources"
 cp logo.png "$bundle/Contents/Resources/"
 Scripts/sign "$bundle"
 chmod 755 "$bundle/Contents/_CodeSignature"
@@ -44,21 +45,21 @@ requirement() {
 }
 new="$(requirement "$bundle")"
 [[ -n "$new" ]] || { echo "No persistent signing identity" >&2; exit 1; }
-if [[ -e WhisprKai.app ]]; then
-    [[ "$(plutil -extract CFBundleIdentifier raw WhisprKai.app/Contents/Info.plist)" == local.felbus.WhisprKai ]]
-    old="$(requirement WhisprKai.app)"
+if [[ -e "$app" ]]; then
+    [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == com.adthena.whispr ]]
+    old="$(requirement "$app")"
     if [[ -n "$old" && "$old" != "$new" ]]; then
-        echo "WhisprKai’s signing identity changed. Restore the original .signing directory or signing identity before updating." >&2
+        echo "Adthena Whispr’s signing identity changed. Restore the original .signing directory or signing identity before updating." >&2
         exit 1
     fi
 fi
 if [[ "${1:-}" == --package ]]; then
-    archive=WhisprKai-macOS.zip
+    archive=AdthenaWhispr-macOS.zip
     ditto -c -k --norsrc --noextattr --keepParent "$bundle" "$stage/$archive"
     ditto -x -k "$stage/$archive" "$stage/check"
-    unpacked="$stage/check/WhisprKai.app"
+    unpacked="$stage/check/$app"
     diff -r "$bundle" "$unpacked"
-    binary="$unpacked/Contents/MacOS/WhisprKai"
+    binary="$unpacked/Contents/MacOS/AdthenaWhispr"
     [[ -x "$binary" ]]
     xcrun lipo "$binary" -verify_arch arm64 x86_64
     # Verify each signed slice against the resources actually shipped in the ZIP.
@@ -81,9 +82,9 @@ if [[ "${1:-}" == --package ]]; then
     exit 0
 fi
 verify_local "$bundle"
-if [[ -e WhisprKai.app ]]; then mv WhisprKai.app "$stage/previous.app"; fi
-if ! mv "$bundle" WhisprKai.app; then
-    if [[ -d "$stage/previous.app" ]]; then mv "$stage/previous.app" WhisprKai.app; fi
+if [[ -e "$app" ]]; then mv "$app" "$stage/previous.app"; fi
+if ! mv "$bundle" "$app"; then
+    if [[ -d "$stage/previous.app" ]]; then mv "$stage/previous.app" "$app"; fi
     exit 1
 fi
-echo "Built $PWD/WhisprKai.app"
+echo "Built $PWD/$app"

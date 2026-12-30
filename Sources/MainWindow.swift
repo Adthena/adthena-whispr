@@ -100,10 +100,10 @@ struct WorkspaceView: View {
                 .background(Color(nsColor: .windowBackgroundColor))
         }
         .frame(minWidth: 830, minHeight: 590)
-        .tint(iris)
+        .tint(adthenaBlue)
         .alert(item: $repairing) { permission in
-            Alert(title: Text("Reset WhisprKai’s " + permission.rawValue + " access?"),
-                  message: Text("This removes the previous approval for WhisprKai only. Allow access again in macOS, then choose Quit & Reopen."),
+            Alert(title: Text("Reset Adthena Whispr’s " + permission.rawValue + " access?"),
+                  message: Text("This removes the previous approval for Adthena Whispr only. Allow access again in macOS, then choose Quit & Reopen."),
                   primaryButton: .default(Text("Reset and request access")) { model.repair(permission) },
                   secondaryButton: .cancel())
         }
@@ -116,21 +116,23 @@ struct WorkspaceView: View {
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 7) {
-                if let icon = NSImage(named: "WhisprKai") {
+                if let icon = NSImage(named: "AdthenaWhispr") {
                     Image(nsImage: icon).resizable().interpolation(.high)
                         .frame(width: 46, height: 46).accessibilityHidden(true)
                 }
-                Text("WhisprKai").font(.system(size: 19, weight: .bold, design: .rounded))
+                // Two lines, so the full name fits beside the icon in the narrow sidebar.
+                Text("Adthena\nWhispr").font(.system(size: 19, weight: .bold, design: .rounded))
+                    .fixedSize().accessibilityLabel("Adthena Whispr")
             }.padding(.leading, 3).padding(.bottom, 19)
             ForEach(SectionPage.allCases, id: \.self) { page in
                 let selected = model.section == page
                 Button { model.section = page } label: {
                     HStack(spacing: 11) {
-                        Image(systemName: page.icon).frame(width: 18).foregroundStyle(selected ? iris : .secondary)
+                        Image(systemName: page.icon).frame(width: 18).foregroundStyle(selected ? adthenaBlue : .secondary)
                         Text(page.rawValue).font(.system(size: 14, weight: selected ? .semibold : .regular))
                         Spacer()
                     }.padding(.horizontal, 12).frame(height: 38).contentShape(Rectangle())
-                        .background(selected ? iris.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 9))
+                        .background(selected ? adthenaBlue.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: 9))
                 }.buttonStyle(.plain)
             }
             Spacer()
@@ -149,7 +151,7 @@ struct WorkspaceView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(10).contentShape(Rectangle())
             }.buttonStyle(.plain).disabled(model.busy || model.restarting || model.keyOperation)
         }.padding(.horizontal, 14).padding(.top, 26).padding(.bottom, 14)
-            .frame(width: 201).background(iris.opacity(0.045))
+            .frame(width: 201).background(adthenaBlue.opacity(0.045))
     }
 
     private var overview: some View {
@@ -166,7 +168,7 @@ struct WorkspaceView: View {
                         .frame(width: 112, height: 112).accessibilityHidden(true)
                 }
             }.foregroundStyle(.white).padding(.horizontal, 24).padding(.vertical, 6)
-                .background(LinearGradient(colors: [Color(red: 0.26, green: 0.14, blue: 0.47), .black],
+                .background(LinearGradient(colors: [Color(red: 0x23 / 255, green: 0x62 / 255, blue: 0x98 / 255), .black],
                                            startPoint: .leading, endPoint: UnitPoint(x: 0.72, y: 0.5)),
                             in: RoundedRectangle(cornerRadius: 18))
             if !model.ready {
@@ -269,7 +271,7 @@ struct WorkspaceView: View {
             permission("mic", "Microphone", "Record while the dictation key is down.", model.hasMic, model.allowMic)
             permission("keyboard", "Accessibility", "Listen for shortcuts and paste into other apps.", model.trusted, model.allowAccess)
             if !model.trusted || !model.hasMic || !model.listeningForKey {
-                Text("Already enabled in System Settings? Choose Repair for the affected permission, allow this copy of WhisprKai, then click Quit & Reopen.")
+                Text("Already enabled in System Settings? Choose Repair for the affected permission, allow this copy of Adthena Whispr, then click Quit & Reopen.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Button("Show app in Finder") {
@@ -285,7 +287,7 @@ struct WorkspaceView: View {
     private func permission(_ symbol: String, _ title: String, _ reason: String,
                             _ granted: Bool, _ action: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).frame(width: 22).foregroundStyle(iris).font(.title3)
+            Image(systemName: symbol).frame(width: 22).foregroundStyle(adthenaBlue).font(.title3)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).fontWeight(.semibold)
                 Text(reason).font(.callout).foregroundStyle(.secondary)
@@ -329,7 +331,7 @@ struct WorkspaceView: View {
                 Toggle("Show live text while speaking", isOn: $model.preview)
                 Toggle("Launch at login", isOn: Binding(get: { model.login }, set: { model.setLogin($0) }))
                 Toggle("Save the last transcript on this Mac", isOn: Binding(get: { model.rememberLast }, set: { model.setRememberLast($0) }))
-                Text("Turning this off removes the saved copy. Audio is never saved by WhisprKai.")
+                Text("Turning this off removes the saved copy. Audio is never saved by Adthena Whispr.")
                     .font(.callout).foregroundStyle(.secondary)
             }.toggleStyle(PreferenceSwitch()).surface()
             UpdateView(model: model, updater: model.updater)
@@ -361,7 +363,7 @@ struct UsageSummary: View {
                         ForEach(days.indices, id: \.self) { i in
                             let (day, count) = days[i]
                             VStack(spacing: 5) {
-                                Capsule().fill(i == 6 ? iris : iris.opacity(0.32))
+                                Capsule().fill(i == 6 ? adthenaBlue : adthenaBlue.opacity(0.32))
                                     .frame(width: 12, height: 4 + 38 * CGFloat(count) / CGFloat(peak))
                                 Text(day, format: .dateTime.weekday(.narrow)).font(.caption2).foregroundStyle(.secondary)
                             }.help("\(day.formatted(date: .abbreviated, time: .omitted)) · \(count) words")
@@ -382,13 +384,13 @@ struct UsageSummary: View {
                     HStack {
                         Text("Est. cost today").foregroundStyle(.secondary)
                         Spacer()
-                        Image(systemName: "arrow.up.right").foregroundStyle(iris)
+                        Image(systemName: "arrow.up.right").foregroundStyle(adthenaBlue)
                     }
                     Text(LiveRate.usd(model.spending.days(1, through: now).last?.total.usd ?? 0))
                         .font(.system(size: 26, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.6)
                     Divider()
                     Text("\(LiveRate.usd(model.rate.perMinute)) / min · USD").font(.callout).foregroundStyle(.secondary)
-                    Text("View costs").font(.callout.weight(.medium)).foregroundStyle(iris)
+                    Text("View costs").font(.callout.weight(.medium)).foregroundStyle(adthenaBlue)
                 }.surface()
             }.buttonStyle(.plain).frame(width: 193)
         }

@@ -23,7 +23,7 @@ struct SetupView: View {
                     case .unavailable: Label("Keychain unavailable", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                     }
                 }
-                Text("WhisprKai streams your voice to OpenAI for live transcription. API usage is billed separately from ChatGPT.")
+                Text("Adthena Whispr streams your voice to OpenAI for live transcription. API usage is billed separately from ChatGPT.")
                     .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if model.keySource != .loading {
                     if !model.hasKey || editing {
@@ -76,7 +76,7 @@ struct SetupView: View {
                     Link("Open API Keys ↗", destination: URL(string: "https://platform.openai.com/api-keys")!)
                 }
                 instruction(1, "Sign in to the OpenAI Platform and select your project.")
-                instruction(2, "Choose “Create new secret key”. Name it WhisprKai and create the key.")
+                instruction(2, "Choose “Create new secret key”. Name it Adthena Whispr and create the key.")
                 instruction(3, "Copy the full key while it’s visible. Paste it above and choose Test & Save.")
                 Divider()
                 HStack {
@@ -98,7 +98,7 @@ struct SetupView: View {
         }
         .onDisappear { clearDraft() }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
-            if let window = notification.object as? NSWindow, window.title == "WhisprKai" { clearDraft() }
+            if let window = notification.object as? NSWindow, window.title == "Adthena Whispr" { clearDraft() }
         }
     }
 
@@ -116,8 +116,8 @@ struct SetupView: View {
 
     private func instruction(_ index: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(String(index)).font(.callout.bold()).foregroundStyle(iris)
-                .frame(width: 21, height: 21).background(iris.opacity(0.12), in: Circle())
+            Text(String(index)).font(.callout.bold()).foregroundStyle(adthenaBlue)
+                .frame(width: 21, height: 21).background(adthenaBlue.opacity(0.12), in: Circle())
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
     }

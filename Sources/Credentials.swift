@@ -29,7 +29,7 @@ struct LoginKeychain: CredentialStorage {
 
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: "local.felbus.WhisprKai.openai",
+         kSecAttrService as String: "com.adthena.whispr.openai",
          kSecAttrAccount as String: "OpenAI API key"]
     }
 
@@ -38,8 +38,8 @@ struct LoginKeychain: CredentialStorage {
         switch status {
         case errSecUserCanceled: throw VoiceError("Keychain access was cancelled. Click Retry to try again.")
         case errSecAuthFailed, errSecInteractionNotAllowed:
-            throw VoiceError("Unlock your login keychain and allow WhisprKai access, then try again.")
-        default: throw VoiceError("WhisprKai couldn’t access your login keychain (\(status)). Try again.")
+            throw VoiceError("Unlock your login keychain and allow Adthena Whispr access, then try again.")
+        default: throw VoiceError("Adthena Whispr couldn’t access your login keychain (\(status)). Try again.")
         }
     }
 
@@ -60,7 +60,7 @@ struct LoginKeychain: CredentialStorage {
     func save(_ key: String) throws {
         let attributes: [String: Any] = [
             kSecValueData as String: Data(key.utf8),
-            kSecAttrLabel as String: "WhisprKai — OpenAI API key"
+            kSecAttrLabel as String: "Adthena Whispr — OpenAI API key"
         ]
         let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {

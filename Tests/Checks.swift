@@ -185,8 +185,8 @@ private func checkUpdates() async throws {
     let copy = root.appending(path: "copy")
     let checkout = SourceCheckout(folder: copy, trusted: [root.appending(path: "server").path])
     expect(try await checkout.check() == nil, "no update when the folder matches GitHub")
-    expect(SourceCheckout(app: copy.appending(path: "WhisprKai.app")) != nil &&
-           SourceCheckout(app: root.appending(path: "WhisprKai.app")) == nil, "only a source folder can rebuild itself")
+    expect(SourceCheckout(app: copy.appending(path: "Adthena Whispr.app")) != nil &&
+           SourceCheckout(app: root.appending(path: "Adthena Whispr.app")) == nil, "only a source folder can rebuild itself")
     do {
         _ = try await SourceCheckout(folder: copy).check()
         fatalError("Unexpected remote accepted")
@@ -225,9 +225,9 @@ struct Checks {
         expect(Configuration.parse("X=foo\nexport OPENAI_API_KEY = 'a=b' # hi\r\n") == "a=b", "quoted .env values")
         expect(Configuration.parse("OPENAI_API_KEY=  ") == nil, "empty .env entry")
         expect(Configuration.parse("OPENAI_API_KEY=test # notice") == "test", "unquoted .env values")
-        expect(AppPermission.accessibility.resetArguments == ["reset", "Accessibility", "local.felbus.WhisprKai"] &&
-               AppPermission.microphone.resetArguments == ["reset", "Microphone", "local.felbus.WhisprKai"],
-               "permission repair targets only the requested service and WhisprKai")
+        expect(AppPermission.accessibility.resetArguments == ["reset", "Accessibility", "com.adthena.whispr"] &&
+               AppPermission.microphone.resetArguments == ["reset", "Microphone", "com.adthena.whispr"],
+               "permission repair targets only the requested service and Adthena Whispr")
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let storage = TranscriptStore(directory: folder)
@@ -252,8 +252,8 @@ struct Checks {
                hold.trigger(down: false) == .none, "ignore existing shortcuts")
         expect(Set(Shortcut.allCases.map(\.code)).count == Shortcut.allCases.count && Shortcut.fn.code == 63,
                "unique keyboard codes and default Fn")
-        expect(Phrases.apply("kai=Kai\nwhisper kai=WhisprKai\ndollar=$1\nWhisprKai=bad", to:
-                "  WHISPER Kai, kai and kayaking, dollar. ") == "WhisprKai, Kai and kayaking, $1.",
+        expect(Phrases.apply("whisper=Whispr\nadthena whisper=Adthena Whispr\ndollar=$1\nAdthena Whispr=bad", to:
+                "  ADTHENA Whisper, whisper and whispering, dollar. ") == "Adthena Whispr, Whispr and whispering, $1.",
                "longest whole phrase, case insensitive, literal text, no recursion")
         expect(Phrases.apply("c++=C++", to: "use c++!") == "use C++!", "punctuation in dictionary")
         var stats = Activity()

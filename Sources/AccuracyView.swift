@@ -17,7 +17,7 @@ struct AccuracyView: View {
             Spacer()
             Button("Open Dictionary") { model.section = .dictionary }
         }.surface(14)
-        DisclosureGroup("See what WhisprKai sends with your audio", isExpanded: $showSent) {
+        DisclosureGroup("See what Adthena Whispr sends with your audio", isExpanded: $showSent) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Context: " + (model.listening.prompt.isEmpty ? "none" : model.listening.prompt))
                 Text("Words: " + (model.listening.keywords.isEmpty ? "none" : model.listening.keywords.joined(separator: ", ")))
@@ -49,7 +49,7 @@ struct AccuracyView: View {
                             Text(speed.title).font(.callout.weight(speed == current ? .semibold : .regular))
                                 .foregroundStyle(speed == current ? Color.white : .secondary)
                                 .padding(.horizontal, 11).padding(.vertical, 4)
-                                .background(speed == current ? iris : .clear, in: Capsule())
+                                .background(speed == current ? adthenaBlue : .clear, in: Capsule())
                                 .frame(maxWidth: .infinity).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     }
@@ -121,12 +121,12 @@ struct TickBox: ToggleStyle {
         Button { configuration.isOn.toggle() } label: {
             HStack(spacing: 8) {
                 Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 16))
-                    .foregroundStyle(on ? iris : .secondary)
+                    .foregroundStyle(on ? adthenaBlue : .secondary)
                 configuration.label.lineLimit(1)
                 Spacer(minLength: 0)
             }.padding(.horizontal, 10).frame(maxWidth: .infinity).frame(height: 38).contentShape(Rectangle())
-                .background(on ? iris.opacity(0.16) : Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 9))
-                .overlay(RoundedRectangle(cornerRadius: 9).stroke(on ? iris.opacity(0.7) : .primary.opacity(0.18)))
+                .background(on ? adthenaBlue.opacity(0.16) : Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).stroke(on ? adthenaBlue.opacity(0.7) : .primary.opacity(0.18)))
         }.buttonStyle(.plain).accessibilityRepresentation {
             Toggle(isOn: configuration.$isOn) { configuration.label }
         }
@@ -153,7 +153,7 @@ struct UpdateView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Updates").font(.headline)
-                    Text("WhisprKai \(updater.version)").font(.callout).foregroundStyle(.secondary)
+                    Text("Adthena Whispr \(updater.version)").font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if updater.working { ProgressView().controlSize(.small) }
@@ -174,7 +174,7 @@ struct UpdateView: View {
             case .current: Label("You have the latest version.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
             case .installing:
                 Text("Downloading and building the latest code. You can keep dictating.").foregroundStyle(.secondary)
-            case .restarting: Text("Built. Reopening WhisprKai…").foregroundStyle(.secondary)
+            case .restarting: Text("Built. Reopening Adthena Whispr…").foregroundStyle(.secondary)
             case .failed(let reason): Text(reason).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             case .available(let update):
                 VStack(alignment: .leading, spacing: 5) {
@@ -197,7 +197,7 @@ struct UpdateBadge: View {
             Button(action: open) {
                 Label("Update available", systemImage: "arrow.down.circle.fill")
                     .frame(maxWidth: .infinity, alignment: .leading).padding(10).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(iris)
+            }.buttonStyle(.plain).foregroundStyle(adthenaBlue)
         }
     }
 }

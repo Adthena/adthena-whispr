@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
-repo=felbus/whisprkai
+repo=Adthena/adthena-whispr
 remote="https://github.com/$repo.git"
-archive=WhisprKai-macOS.zip
+archive=AdthenaWhispr-macOS.zip
 version="$(plutil -extract CFBundleShortVersionString raw Info.plist)"
 tag="v$version"
 commit="$(git rev-parse HEAD)"
@@ -38,12 +38,12 @@ fi
 
 git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin "$commit:refs/heads/main"
 gh release create "$tag" "dist/$archive" "dist/$archive.sha256" \
-    --repo "$repo" --target "$commit" --latest --title "WhisprKai $version" --notes-file - <<NOTES
-<img src="https://raw.githubusercontent.com/$repo/$commit/logo.png" width="128" alt="WhisprKai">
+    --repo "$repo" --target "$commit" --latest --title "Adthena Whispr $version" --notes-file - <<NOTES
+<img src="https://raw.githubusercontent.com/$repo/$commit/logo.png" width="128" alt="Adthena Whispr">
 
-**Download WhisprKai-macOS.zip** below for Apple silicon and Intel Macs running macOS 14 or later.
+**Download AdthenaWhispr-macOS.zip** below for Apple silicon and Intel Macs running macOS 14 or later.
 
-Unzip it, drag WhisprKai into Applications, and open it. This build is locally signed and isn't notarized by Apple. If macOS blocks it and you trust the download, follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445).
+Unzip it, drag Adthena Whispr into Applications, and open it. This build is locally signed and isn't notarized by Apple. If macOS blocks it and you trust the download, follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445).
 
 Follow Setup to add your OpenAI API key and grant Microphone and Accessibility access. Dictation streams audio to OpenAI. API charges apply.
 NOTES

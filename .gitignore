@@ -46,7 +46,7 @@ ConfigPath.txt
 
 # Private dictation data and diagnostics copied into the project
 LastTranscript.json*
-local.felbus.WhisprKai.plist*
+com.adthena.whispr.plist*
 Recordings/
 Transcripts/
 *.wav

@@ -1,20 +1,20 @@
-<p align="center"><img src="logo.png" width="200" alt="WhisprKai"></p>
+<p align="center"><img src="logo.png" width="200" alt="Adthena Whispr"></p>
 
 <p align="center">
-  <a href="https://github.com/felbus/whisprkai/releases/latest/download/WhisprKai-macOS.zip"><img src="docs/download-mac.svg" width="220" alt="Download WhisprKai for Mac (ZIP)"></a><br>
+  <a href="https://github.com/Adthena/adthena-whispr/releases/latest/download/AdthenaWhispr-macOS.zip"><img src="docs/download-mac.svg" width="220" alt="Download Adthena Whispr for Mac (ZIP)"></a><br>
   <sub>macOS 14 or later · Apple silicon and Intel</sub>
 </p>
 
 <p align="center">
   <strong>A Wispr Flow clone for Mac. Free for <a href="LICENSE.md">noncommercial use</a>.</strong><br>
-  No WhisprKai login or tracking. Just bring your own OpenAI API key.
+  No Adthena Whispr login or tracking. Just bring your own OpenAI API key.
 </p>
 
 <p align="center"><strong>Hold Fn. Speak. Release to paste.</strong></p>
 
 <p align="center"><img src="docs/screenshots/dictating.png" width="680" alt="Dictating an email. Live text and a recording meter appear at the bottom of the screen."></p>
 
-WhisprKai turns your voice into text wherever you’re typing on your Mac. Dictate an email, reply to a message, or talk through a coding prompt without leaving the app you’re using.
+Adthena Whispr turns your voice into text wherever you’re typing on your Mac. Dictate an email, reply to a message, or talk through a coding prompt without leaving the app you’re using.
 
 ## How it works
 
@@ -28,13 +28,13 @@ Press **Esc** to cancel. Press **Control + Option + V** to paste your last dicta
 
 ### Everything in one place
 
-WhisprKai lives in your menu bar. Open it to see your word count, speaking speed, estimated cost and last dictation.
+Adthena Whispr lives in your menu bar. Open it to see your word count, speaking speed, estimated cost and last dictation.
 
 <img src="docs/screenshots/overview.png" width="760" alt="Overview page with words today, total words, average speaking speed, estimated cost and the last transcript">
 
 ### Fewer mistakes
 
-Tell WhisprKai what you usually talk about, which language you speak and what accent you have. English speakers can choose from accents including British, Scottish, Irish, American, Australian and Indian. Your accent also sets UK or US spelling.
+Tell Adthena Whispr what you usually talk about, which language you speak and what accent you have. English speakers can choose from accents including British, Scottish, Irish, American, Australian and Indian. Your accent also sets UK or US spelling.
 
 Use the slider to choose between seeing live words sooner and giving OpenAI more time to get them right.
 
@@ -63,36 +63,36 @@ See your estimated cost for each dictation, each day and the last 30 days, and w
 
 ## Install
 
-1. [Download the latest ZIP](https://github.com/felbus/whisprkai/releases/latest/download/WhisprKai-macOS.zip), unzip it, drag **WhisprKai** into **Applications**, then open it.
-2. WhisprKai isn’t notarized by Apple. If macOS blocks it and you trust this download, go to **System Settings → Privacy & Security → [Open Anyway](https://support.apple.com/en-us/102445)**.
+1. [Download the latest ZIP](https://github.com/Adthena/adthena-whispr/releases/latest/download/AdthenaWhispr-macOS.zip), unzip it, drag **Adthena Whispr** into **Applications**, then open it.
+2. Adthena Whispr isn’t notarized by Apple. If macOS blocks it and you trust this download, go to **System Settings → Privacy & Security → [Open Anyway](https://support.apple.com/en-us/102445)**.
 3. In **Setup**, add your own OpenAI API key and allow Microphone and Accessibility access. Click a text field, hold **Fn**, and speak.
 
 ## Privacy
 
-- Your audio goes straight from your Mac to OpenAI, along with your accuracy settings and My words. There is no WhisprKai server, account or tracking.
-- WhisprKai never saves your audio. Statistics, settings and your last dictation stay on your Mac.
+- Your audio goes straight from your Mac to OpenAI, along with your accuracy settings and My words. There is no Adthena Whispr server, account or tracking.
+- Adthena Whispr never saves your audio. Statistics, settings and your last dictation stay on your Mac.
 - An API key added in Setup is stored in your Mac’s Keychain.
-- Once a day, WhisprKai checks GitHub for updates and OpenAI’s public pricing page for the current rate. Neither check includes your key or anything you’ve dictated.
+- Once a day, Adthena Whispr checks GitHub for updates and OpenAI’s public pricing page for the current rate. Neither check includes your key or anything you’ve dictated.
 
 You’ll need an internet connection, and OpenAI charges your API account for what you use.
 
 ## Updates
 
-WhisprKai tells you when a new version is available. You can also choose **Check for Updates** in the menu bar, or turn off the daily check in **Settings**. Downloaded copies link to the latest ZIP.
+Adthena Whispr tells you when a new version is available. You can also choose **Check for Updates** in the menu bar, or turn off the daily check in **Settings**. Downloaded copies link to the latest ZIP.
 
 ## Build from source
 
 You’ll need Xcode or Apple’s Command Line Tools.
 
 ```bash
-git clone https://github.com/felbus/whisprkai.git
-cd whisprkai
+git clone https://github.com/Adthena/adthena-whispr.git
+cd adthena-whispr
 ./build.sh
-open WhisprKai.app
+open "Adthena Whispr.app"
 ```
 
-Run `./test.sh` to run the checks. If you run WhisprKai from this folder, **Update and reopen** in Settings pulls the latest code, builds it and restarts the app.
+Run `./test.sh` to run the checks. If you run Adthena Whispr from this folder, **Update and reopen** in Settings pulls the latest code, builds it and restarts the app.
 
 ## License
 
-WhisprKai is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Commercial use requires separate permission.
+Adthena Whispr is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Commercial use requires separate permission.

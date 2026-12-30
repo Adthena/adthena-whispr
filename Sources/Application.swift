@@ -10,7 +10,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var item: NSStatusItem!
     private var window: NSWindow!
     private let quickMenu = NSMenu()
-    private let husky = NSImage(named: "HuskyTemplate")
+    private let trayIcon = NSImage(named: "AdthenaTemplate")
     private var trayTarget: PasteTarget?
     private var overlay: NSPanel!
     private var permissionTimer: Timer?
@@ -20,7 +20,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Task {
                 do {
                     guard let key = try await Credentials().load()?.key else {
-                        print("Open WhisprKai → Setup to add an OpenAI API key.")
+                        print("Open Adthena Whispr → Setup to add an OpenAI API key.")
                         exit(2)
                     }
                     print("Key loaded. Checking the OpenAI live session without microphone audio…")
@@ -45,7 +45,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if CommandLine.arguments.contains("--replace-previous") {
             let me = NSRunningApplication.current
-            for app in NSRunningApplication.runningApplications(withBundleIdentifier: "local.felbus.WhisprKai")
+            for app in NSRunningApplication.runningApplications(withBundleIdentifier: "com.adthena.whispr")
             where app.processIdentifier != me.processIdentifier &&
                   app.bundleURL?.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL {
                 app.terminate()
@@ -53,19 +53,19 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         installEditMenu()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.toolTip = "WhisprKai"
-        item.button?.setAccessibilityLabel("WhisprKai")
+        item.button?.toolTip = "Adthena Whispr"
+        item.button?.setAccessibilityLabel("Adthena Whispr")
         quickMenu.delegate = self
         quickMenu.autoenablesItems = false
         item.menu = quickMenu
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 938, height: 675),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "WhisprKai"
+        window.title = "Adthena Whispr"
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(rootView: WorkspaceView(model: model))
         window.contentMinSize = NSSize(width: 830, height: 590)
         window.center()
-        window.setFrameAutosaveName("WhisprKai Main")
+        window.setFrameAutosaveName("Adthena Whispr Main")
         overlay = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 138),
                           styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: true)
         overlay.contentView = NSHostingView(rootView: RecordingView(meter: model.meter))
@@ -108,7 +108,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func installEditMenu() {
         let menu = NSMenu()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Quit WhisprKai", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit Adthena Whispr", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = appMenu
         let edit = NSMenu(title: "Edit")
         for (title, key, selector) in [("Undo", "z", "undo:"), ("Redo", "Z", "redo:"),
@@ -118,7 +118,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         let file = NSMenu(title: "Window")
-        file.addItem(withTitle: "Show WhisprKai", action: #selector(openHome), keyEquivalent: "0").target = self
+        file.addItem(withTitle: "Show Adthena Whispr", action: #selector(openHome), keyEquivalent: "0").target = self
         file.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = file
         NSApp.mainMenu = menu
@@ -141,7 +141,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
             entry.isEnabled = enabled
             return entry
         }
-        add("Open WhisprKai", nil, #selector(openHome)).image = husky
+        add("Open Adthena Whispr", nil, #selector(openHome)).image = trayIcon
         _ = add(model.ready ? "Setup…" : "Finish Setup…", "key", #selector(openSetup))
         if model.busy { _ = add("Cancel Dictation", "xmark.circle", #selector(cancelDictation)) }
         menu.addItem(.separator())
@@ -154,7 +154,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = add("Settings…", "gearshape", #selector(openSettings))
         _ = add(model.updater.available ? "Update Available…" : "Check for Updates…", "arrow.down.circle", #selector(openUpdates))
         _ = add("Quit & Reopen", "arrow.clockwise", #selector(relaunch), enabled: !model.busy && !model.restarting && !model.keyOperation)
-        _ = add("Quit WhisprKai", "power", #selector(quit))
+        _ = add("Quit Adthena Whispr", "power", #selector(quit))
     }
 
     @objc private func openHome() { showWindow(.home) }
@@ -196,7 +196,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if success { NSApp.terminate(nil) }
                 else {
                     self.model.restarting = false
-                    self.model.issue = "macOS couldn’t reopen WhisprKai. This copy is still running."
+                    self.model.issue = "macOS couldn’t reopen Adthena Whispr. This copy is still running."
                     self.showWindow(.settings)
                 }
             }
@@ -208,7 +208,7 @@ final class Application: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let image = switch mode {
         case .listening: NSImage(systemSymbolName: "record.circle.fill", accessibilityDescription: "Recording")
         case .finishing: NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Transcribing")
-        default: husky
+        default: trayIcon
         }
         image?.isTemplate = true
         item.button?.image = image
