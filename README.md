@@ -1,7 +1,7 @@
-<p align="center"><img src="logo.png" width="200" alt="Adthena Whispr"></p>
+<p align="center"><img src="logo.png?v=2" width="200" alt="Adthena Whispr"></p>
 
 <p align="center">
-  <a href="https://github.com/Adthena/adthena-whispr/releases/latest/download/AdthenaWhispr-macOS.zip"><img src="docs/download-mac.svg" width="220" alt="Download Adthena Whispr for Mac (ZIP)"></a><br>
+  <a href="https://github.com/Adthena/adthena-whispr/releases/latest/download/AdthenaWhispr-macOS.zip"><img src="docs/download-mac.svg?v=2" width="220" alt="Download Adthena Whispr for Mac (ZIP)"></a><br>
   <sub>macOS 14 or later · Apple silicon and Intel</sub>
 </p>
 
@@ -12,7 +12,7 @@
 
 <p align="center"><strong>Hold Fn. Speak. Release to paste.</strong></p>
 
-<p align="center"><img src="docs/screenshots/dictating.png" width="680" alt="Dictating an email. Live text and a recording meter appear at the bottom of the screen."></p>
+<p align="center"><img src="docs/screenshots/dictating.png?v=2" width="680" alt="Dictating an email. Live text and a recording meter appear at the bottom of the screen."></p>
 
 Adthena Whispr turns your voice into text wherever you’re typing on your Mac. Dictate an email, reply to a message, or talk through a coding prompt without leaving the app you’re using.
 
@@ -30,7 +30,7 @@ Press **Esc** to cancel. Press **Control + Option + V** to paste your last dicta
 
 Adthena Whispr lives in your menu bar. Open it to see your word count, speaking speed, estimated cost and last dictation.
 
-<img src="docs/screenshots/overview.png" width="760" alt="Overview page with words today, total words, average speaking speed, estimated cost and the last transcript">
+<img src="docs/screenshots/overview.png?v=2" width="760" alt="Overview page with words today, total words, average speaking speed, estimated cost and the last transcript">
 
 ### Fewer mistakes
 
@@ -38,26 +38,26 @@ Tell Adthena Whispr what you usually talk about, which language you speak and wh
 
 Use the slider to choose between seeing live words sooner and giving OpenAI more time to get them right.
 
-<img src="docs/screenshots/accuracy.png" width="760" alt="Accuracy page with a speed or accuracy slider, topics, language and accent">
+<img src="docs/screenshots/accuracy.png?v=2" width="760" alt="Accuracy page with a speed or accuracy slider, topics, language and accent">
 
 ### Names and jargon, spelled your way
 
 - **My words** helps OpenAI recognise names, companies and technical terms.
 - **Replacements** swaps one phrase for another. Say “my work email” and get the full address.
 
-<img src="docs/screenshots/dictionary.png" width="760" alt="Dictionary page with a list of words to listen for and a list of replacements">
+<img src="docs/screenshots/dictionary.png?v=2" width="760" alt="Dictionary page with a list of words to listen for and a list of replacements">
 
 ### Your recent dictations
 
 Copy any of your last five dictations. Only the latest is kept after you quit, and you can turn that off.
 
-<img src="docs/screenshots/transcripts.png" width="760" alt="Transcripts page with recent dictations and copy buttons">
+<img src="docs/screenshots/transcripts.png?v=2" width="760" alt="Transcripts page with recent dictations and copy buttons">
 
 ### Know what you’re spending
 
 See your estimated cost for each dictation, each day and the last 30 days, and work out what a longer piece would cost. At OpenAI’s current rate of $0.017 a minute, an hour of talking costs about $1.02.
 
-<img src="docs/screenshots/costs.png" width="760" alt="Costs page with a daily chart, totals and a cost calculator">
+<img src="docs/screenshots/costs.png?v=2" width="760" alt="Costs page with a daily chart, totals and a cost calculator">
 
 <sub>All names, text and figures in these screenshots are made up.</sub>
 
